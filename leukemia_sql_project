@@ -1,0 +1,35 @@
+import pandas as pd
+import sqlite3
+
+conn = sqlite3.connect("leukemia.db")
+
+df = pd.read_csv("biased_leukemia_dataset.csv")
+
+df.to_sql("patients", conn, if_exists="replace", index=False)
+
+print(pd.read_sql_query(
+    "SELECT COUNT(*) AS total_patients FROM patients",
+    conn
+))
+
+print(pd.read_sql_query(
+    "SELECT AVG(Age) AS average_age FROM patients",
+    conn
+))
+
+print(pd.read_sql_query(
+    "SELECT Leukemia_Status, COUNT(*) AS number_of_patients FROM patients GROUP BY Leukemia_Status",
+    conn
+))
+
+print(pd.read_sql_query(
+    "SELECT Gender, COUNT(*) AS number_of_patients FROM patients GROUP BY Gender",
+    conn
+))
+
+print(pd.read_sql_query(
+    "SELECT Patient_ID, Age, Gender, Country, Leukemia_Status FROM patients ORDER BY Age DESC LIMIT 10",
+    conn
+))
+
+conn.close()
